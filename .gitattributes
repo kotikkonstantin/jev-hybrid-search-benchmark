@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.jsonl linguist-generated=true
+*.ipynb linguist-generated=true
+report.html linguist-generated=true
+*cache.json linguist-generated=true

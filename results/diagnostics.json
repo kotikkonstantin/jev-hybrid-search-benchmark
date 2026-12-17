@@ -1,0 +1,30 @@
+{
+  "pairs_truncated": 1199,
+  "positives_truncated": 76,
+  "groups": {
+    "all_fit": {
+      "n": 153,
+      "delta": 0.0915348826891507
+    },
+    "multiple_labels": {
+      "n": 428,
+      "delta": 0.10254303607599274
+    },
+    "covered": {
+      "n": 497,
+      "delta": 0.13361163272460913
+    },
+    "one_label": {
+      "n": 220,
+      "delta": 0.10234800919820836
+    },
+    "truncated": {
+      "n": 495,
+      "delta": 0.1058588776013953
+    },
+    "pool_miss": {
+      "n": 151,
+      "delta": 0.0
+    }
+  }
+}

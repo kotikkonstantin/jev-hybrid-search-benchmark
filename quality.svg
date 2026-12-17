@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 425" role="img" aria-labelledby="title desc">
+<title id="title">FiQA ranking quality</title>
+<desc id="desc">Mean nDCG at ten on the held-out test set. Higher is better.</desc>
+<rect width="960" height="425" rx="14" fill="#f6f6ef"/>
+<g font-family="Arial, sans-serif" fill="#142f2c">
+<text x="40" y="44" font-size="15" font-weight="bold" letter-spacing="2">FiQA   /   TEST SPLIT</text>
+<text x="920" y="44" text-anchor="end" font-size="15">648 questions   ·   30 candidates per query</text>
+<text x="40" y="96" font-family="Georgia, serif" font-size="39">Ranking quality at ten</text>
+<text x="920" y="94" text-anchor="end" font-size="17">nDCG@10 ↑</text>
+<path d="M222 133 v195" stroke="#d1dcd6"/><text x="222" y="125" text-anchor="middle" font-size="13">0.0</text>
+<path d="M345 133 v195" stroke="#d1dcd6"/><text x="345" y="125" text-anchor="middle" font-size="13">0.2</text>
+<path d="M468 133 v195" stroke="#d1dcd6"/><text x="468" y="125" text-anchor="middle" font-size="13">0.4</text>
+<path d="M591 133 v195" stroke="#d1dcd6"/><text x="591" y="125" text-anchor="middle" font-size="13">0.6</text>
+<path d="M714 133 v195" stroke="#d1dcd6"/><text x="714" y="125" text-anchor="middle" font-size="13">0.8</text>
+<path d="M837 133 v195" stroke="#d1dcd6"/><text x="837" y="125" text-anchor="middle" font-size="13">1.0</text>
+<text x="40" y="163" font-size="20">Hybrid</text><rect x="222" y="141" width="209.95" height="29" rx="3" fill="#82968a"/><text x="920" y="163" font-weight="bold" font-size="20" text-anchor="end">0.3414</text>
+<text x="40" y="213" font-size="20">Cross-encoder</text><rect x="222" y="191" width="232.30" height="29" rx="3" fill="#385774"/><text x="920" y="213" font-weight="bold" font-size="20" text-anchor="end">0.3777</text>
+<text x="40" y="263" font-size="20">Jev</text><rect x="222" y="241" width="295.32" height="29" rx="3" fill="#006c5b"/><text x="920" y="263" font-weight="bold" font-size="20" text-anchor="end">0.4802</text>
+<text x="40" y="313" font-size="20">Jev + filter</text><rect x="222" y="291" width="292.75" height="29" rx="3" fill="#ae651f"/><text x="920" y="313" font-weight="bold" font-size="20" text-anchor="end">0.4760</text>
+<path d="M40 351 H920" stroke="#abbab1"/>
+<text x="40" y="393" font-size="19">Jev − cross-encoder   <tspan font-weight="bold">+0.1025</tspan></text>
+<text x="920" y="393" font-size="18" text-anchor="end">Paired 95% CI   [+0.0830, +0.1216]</text>
+</g></svg>

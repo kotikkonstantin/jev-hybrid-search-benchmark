@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which answers rise? · FiQA ranking study</title>
+<style>
+:root{--paper:#f7f6f0;--ink:#142f2c;--pine:#006c5b;--line:#d4dbd4;--dim:#50665f;--rust:#b4462f}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1100px,92%);margin:auto}header,footer,.head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{border-bottom:1px solid var(--ink);padding:22px 0}footer{border-top:1px solid;margin:52px 0 15px;border-bottom:0}
+small,header,footer,.key{font:600 12px/1.6 ui-monospace,monospace;letter-spacing:.05em;text-transform:uppercase}
+header b{color:var(--pine)}h1,h2,p{margin:0}h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.1;letter-spacing:-.035em}
+h1{font-size:clamp(42px,7.8vw,93px);margin:38px 0 16px}h2{font-size:clamp(28px,4vw,43px)}p{color:var(--dim);max-width:76ch}#lead{font-size:19px;max-width:72ch}
+.hero{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:22px;background:var(--ink);color:white;padding:25px 29px;margin:28px 0 40px;border-radius:6px}
+.hero b{display:block;font:normal clamp(31px,4vw,52px)/1.4 Georgia,serif;color:#caed9b}.hero span{font-size:14px;color:#dfebe5}
+section{margin:40px 0;border-top:1px solid var(--ink);padding-top:23px}.head{margin-bottom:16px}
+select,button{background:#fffef9;color:var(--ink);border:1px solid #8da39b;border-radius:6px;padding:9px 13px;font:inherit;cursor:pointer}
+.bar{display:grid;grid-template-columns:135px 1fr 90px;gap:14px;align-items:center;margin:17px 0;font-weight:550}
+.track{background:#e1e7df;height:25px;border-radius:2px}.fill{border-radius:2px;height:100%;background:var(--pine);transition:width .18s}
+.bar:nth-child(1) .fill{background:#899c92}.bar:nth-child(2) .fill{background:#385774}.bar:nth-child(4) .fill{background:#ae651f}.num{text-align:right}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:14px;width:100%;white-space:nowrap;margin:16px 0}
+td,th{text-align:right;padding:10px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left;padding-left:0}
+th{font-size:12px;color:var(--dim)}.plus{color:var(--pine)}.minus{color:var(--rust)}.note{font-size:14px;margin:12px 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:40px} .split h2{margin-bottom:15px}
+#stack{display:flex;height:25px;margin:16px 0 7px;overflow:hidden;border-radius:3px}.key{display:flex;gap:18px;flex-wrap:wrap;letter-spacing:0}
+button:disabled{opacity:.45;cursor:default}nav{display:flex;gap:14px;align-items:center;justify-content:flex-end}a{color:inherit}
+@media(max-width:700px){.hero,.split{grid-template-columns:1fr}.hero{gap:12px;padding:18px}.hero b{line-height:1.2}.bar{grid-template-columns:100px 1fr 66px;gap:6px;font-size:13px}.split{gap:24px}header{font-size:10px}.track{height:18px}.scroll{border-right:1px solid var(--line)}}
+</style></head>
+<body><main>
+<header><b>◆ &nbsp; FiQA / Retrieval study 01</b><span>Konstantin Kotik &nbsp; · &nbsp; December 2026</span></header>
+<h1>Which answers rise?</h1><p id="lead"></p>
+<div class="hero" id="hero"></div>
+<div class="head"><h2>Compare rankings</h2><select id="metric" aria-label="Ranking metric"><option value="ndcg">nDCG@10</option><option value="mrr">MRR@10</option><option value="recall">Recall@10</option><option value="top1">Queries with a hit at #1</option></select></div>
+<div id="bars" aria-live="polite"></div><p class="note">Higher is better. The chart starts at zero. Ties preserve the hybrid order. Missing results score zero.</p>
+<section class="split"><div><h2>Where Jev gains</h2><p id="movement"></p><div id="stack"></div><div class="key" id="legend"></div><p class="note">Per-query nDCG@10 for Jev compared with the cross-encoder.</p></div>
+<div><h2>What the filter costs</h2><p id="filter"></p><p id="loss" class="note"></p></div></section>
+<section><div class="head"><h2>Time and API cost</h2><select id="timing" aria-label="Latency scope"><option value="total">Retrieval + scoring</option><option value="stage">Each stage alone</option></select></div>
+<div id="timings" class="scroll"></div><p class="note">Milliseconds per query. The local models ran on an Apple M2 Max CPU. Jev used six concurrent requests over the network. Totals add each query’s recorded stages. API fees exclude hardware and energy. The Jev launch discount ends on 31 December 2026 UTC. Both Jev rows reuse the same calls.</p></section>
+<section><div class="head"><h2>Inspect a query</h2><select id="slice" aria-label="Query group"><option value="all">All queries</option><option value="win">Jev ahead</option><option value="loss">Cross-encoder ahead</option><option value="miss">No positive in pool</option><option value="empty">Filtered to zero</option></select></div>
+<p>Rank of the first labeled answer in each list. A dash means none survived. Rows are sorted by the absolute nDCG difference between Jev and the cross-encoder.</p>
+<div id="cases" class="scroll"></div><nav><span id="count"></span><button id="back">Previous</button><button id="next">Next</button></nav></section>
+<section><div class="head"><h2>Development sweep</h2><small>Dev only · 500 queries</small></div><p id="selection"></p><div id="grid" class="scroll"></div></section>
+<section><h2>Scope</h2><p style="margin-top:14px">FiQA has incomplete relevance labels. A plausible answer can be unjudged. The cross-encoder sees up to 512 tokens per pair, while Jev receives each full passage. Both MiniLM models use INT8 weights. Intervals resample queries, so they do not describe variation across API runs or networks. Eventum provided Jev credits.</p></section>
+<footer><span>Konstantin Kotik · 2026</span><a href="https://github.com/kotikkonstantin/jev-hybrid-search-benchmark">Study repository ↗</a></footer>
+</main><script>
+const {summary,rows,grid}=/*PAYLOAD*/;
+const $=id=>document.getElementById(id), t=summary.test, c=t.contrasts['Jev vs Cross-encoder'], choice=summary.choice;
+const f=n=>n.toFixed(4),sign=n=>(n>0?'+':'')+f(n),pct=x=>(x*100).toFixed(1)+'%';
+function table(cols,body){return '<table><thead><tr>'+cols.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+$('lead').textContent='We compared Jev 1.16 and a MiniLM cross-encoder on '+t.queries+' financial questions. Both ranked the same 30 passages from BM25 and vector search. '+(c.low<=0&&c.high>=0?'The paired interval includes zero.':(c.delta>0?'Jev':'The cross-encoder')+' achieved higher mean nDCG@10 on this test set.');
+$('hero').innerHTML=[['Jev − cross-encoder',sign(c.delta),'95% paired CI ['+sign(c.low)+', '+sign(c.high)+']'],['Candidate recall',pct(t.recall30),'Mean recall at 30'],['After filtering',t.kept.toFixed(1)+' / 30','Mean passages retained']].map(([title,v,sub])=>'<div><small>'+title+'</small><b>'+v+'</b><span>'+sub+'</span></div>').join('');
+function bars(){let m=$('metric').value,v=t.stats.map(s=>s[m]),max=Math.max(...v)||1;
+$('bars').innerHTML=t.stats.map((s,i)=>'<div class="bar"><span>'+s.name+'</span><div class="track"><div class="fill" style="width:'+pct(v[i]/max)+'"></div></div><span class="num">'+(m==='top1'?v[i]:f(v[i]))+'</span></div>').join('')}
+$('metric').onchange=bars;bars();
+$('movement').textContent='Jev brought a labeled answer into the top ten on '+t.rescued+' questions where the cross-encoder missed. The reverse happened on '+t.displaced+'. Neither could recover an answer for the '+t.missed+' questions with no positive in the pool.';
+for(const [v,title,color] of [[c.wins,'Wins','#006c5b'],[c.ties,'Ties','#84938a'],[c.losses,'Losses','#b4462f']]){
+$('stack').innerHTML+='<span style="background:'+color+';width:'+pct(v/t.queries)+'"></span>';
+$('legend').innerHTML+='<span>'+title+' '+v+'</span>'}
+$('filter').textContent='A cutoff of '+choice.cutoff+' removed '+pct(1-t.kept/30)+' of candidates and '+t.lost_positives+' of '+t.available_positives+' labeled positives in the pools. It left '+t.empty+' queries without results.';
+$('loss').textContent='Change in test nDCG@10 from filtering: '+sign(t.contrasts['Jev + filter vs Jev'].delta)+'. Filtering happens after scoring, so it cannot reduce the Jev bill.';
+function times(){let k=$('timing').value;$('timings').innerHTML=table(['System','p50 ms','p95 ms','Launch $ / 1k','Standard $ / 1k'],t.stats.map((s,i)=>[s.name,s[k].p50.toFixed(1),s[k].p95.toFixed(1),...['launch','standard'].map(x=>i<2?'0':f(t.usd_per_query[x]*1000))]))}
+$('timing').onchange=times;times();
+let page=0,delta=r=>r.quality[2][0]-r.quality[1][0];rows.sort((a,b)=>Math.abs(delta(b))-Math.abs(delta(a)));
+function cases(){let group=$('slice').value,sub=rows.filter(r=>({all:true,win:delta(r)>0,loss:delta(r)<0,miss:r.in_pool===0,empty:r.kept===0})[group]);
+$('cases').innerHTML=table(['Query ID','Hybrid','Cross-encoder','Jev','Filtered','Kept','Δ nDCG@10'],sub.slice(page*8,page*8+8).map(r=>[Number(r.q),...r.first.map(v=>v||'—'),r.kept,'<b class="'+(delta(r)<0?'minus':'plus')+'">'+sign(delta(r))+'</b>']));
+$('count').textContent=sub.length? (page*8+1)+'–'+Math.min(sub.length,page*8+8)+' of '+sub.length:'No matching queries';$('back').disabled=!page;$('next').disabled=(page+1)*8>=sub.length}
+$('slice').onchange=()=>{page=0;cases()};$('back').onclick=()=>{page--;cases()};$('next').onclick=()=>{page++;cases()};cases();
+$('selection').textContent='Selected the “'+choice.prompt+'” wording by unfiltered nDCG. The largest cutoff within 0.005 of its dev score was '+choice.cutoff+'. We froze both choices before the test run.';
+$('grid').innerHTML=table(['Cutoff','Direct nDCG','Direct kept','Useful nDCG','Useful kept'],grid.filter(x=>x.prompt==='direct').map(x=>[x.cutoff===choice.cutoff?'◆ '+x.cutoff:x.cutoff,...grid.filter(y=>y.cutoff===x.cutoff).flatMap(y=>[f(y.ndcg),y.kept.toFixed(2)])]));
+</script></body></html>

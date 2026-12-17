@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+title: "Jev and a cross-encoder for hybrid search on FiQA"
+message: "Please cite the benchmark and the original BEIR and FiQA datasets when using these results."
+authors:
+  - family-names: Kotik
+    given-names: Konstantin
+repository-code: "https://github.com/kotikkonstantin/jev-hybrid-search-benchmark"
+type: software
+keywords:
+  - information retrieval
+  - reranking
+  - FiQA
+  - Jev
