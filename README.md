@@ -2,7 +2,14 @@
 
 **Konstantin Kotik** · 17 December 2026 · [Method](METHOD.md) · [Reproduce](REPRODUCE.md) · [Interactive report](report.html) · [Results JSON](results/summary.json)
 
-Can 30 independent yes/no judgments improve the order of financial search results? I compared TypeSafe Jev 1.16 with an INT8 MS MARCO MiniLM cross-encoder, using the same 30 candidates per question.
+Can independent yes/no judgments improve the order of financial search results? Both rerankers scored **the same 30 passages per query** from hybrid retrieval. Each method scored 19,440 query–passage pairs across 648 test queries.
+
+| Reranker | Exact model | Candidates scored per query |
+| --- | --- | ---: |
+| Cross-encoder | [`cross-encoder/ms-marco-MiniLM-L6-v2`](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2/tree/233902d25c440f23af6f7d6e94d2946bac0bee0a) · INT8 ONNX on CPU | 30 |
+| TypeSafe Jev | `jev-1.16.0` · one request with 30 separate Noul questions | 30 |
+
+Jev applies no cutoff during scoring. The filtered variant reuses all 30 scores and keeps passages with a probability of at least 0.40. To check the pairing, match each query ID in the [candidate lists](results/test-pool.jsonl) with its [cross-encoder logits](results/test-cross.jsonl) and [Jev probabilities](results/test-useful.jsonl). The scores follow the passage IDs in order.
 
 **On 648 held-out queries, Jev scored 0.4802 nDCG@10, compared with 0.3777 for MiniLM.** The mean paired difference was +0.1025 (95% bootstrap interval [+0.0830, +0.1216]). Jev ranked better on 282 questions, tied on 275, and ranked worse on 91. This is one dataset and one cross-encoder configuration.
 
